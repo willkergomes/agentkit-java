@@ -4,7 +4,7 @@ Live wave status and quick-resume context for agents and contributors.
 
 ## Current State
 - **Group / Package:** `io.github.willkergomes.agentkit`
-- **Version:** `0.1.0-SNAPSHOT`
+- **Version:** `0.1.0` (released & tagged `v0.1.0`)
 - **Java / Maven:** Eclipse Temurin `21.0.13.1` LTS · Maven Wrapper `3.3.4` (`Apache Maven 3.9.16`)
 - **Remote:** `git@github.com:willkergomes/agentkit-java.git`
 - **Current Wave:** Wave 4B — `agentkit-quarkus` + `agentkit-examples` (`v0.1.0` complete)

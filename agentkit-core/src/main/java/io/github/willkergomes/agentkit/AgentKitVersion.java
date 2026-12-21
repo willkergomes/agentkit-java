@@ -5,7 +5,7 @@ package io.github.willkergomes.agentkit;
  */
 public final class AgentKitVersion {
 
-    public static final String VERSION = "0.1.0-SNAPSHOT";
+    public static final String VERSION = "0.1.0";
 
     private AgentKitVersion() {}
 }
