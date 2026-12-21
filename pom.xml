@@ -12,6 +12,25 @@
   <name>agentkit-java</name>
   <description>Surgical Java 21+ safety, FinOps budget, and structured output reliability toolkit for AI applications.</description>
   <url>https://github.com/willkergomes/agentkit-java</url>
+  <licenses>
+    <license>
+      <name>Apache License, Version 2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+  <developers>
+    <developer>
+      <id>willkergomes</id>
+      <name>Willker Gomes</name>
+      <url>https://github.com/willkergomes</url>
+    </developer>
+  </developers>
+  <scm>
+    <url>https://github.com/willkergomes/agentkit-java</url>
+    <connection>scm:git:git://github.com/willkergomes/agentkit-java.git</connection>
+    <developerConnection>scm:git:ssh://git@github.com/willkergomes/agentkit-java.git</developerConnection>
+  </scm>
 
   <modules>
     <module>agentkit-bom</module>

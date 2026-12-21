@@ -100,3 +100,14 @@ Requires **JDK 21+**. Maven is provisioned automatically via the Maven Wrapper (
 - Live wave tracker (SSoT): [`docs/SYNC_CONTEXT.md`](docs/SYNC_CONTEXT.md)
 - Architecture decisions: [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md)
 - Executable specs: [`specs/`](specs/)
+
+## Licensing & Attribution
+
+The software in this repository is licensed under [Apache License 2.0](LICENSE).
+The specification documents in [`specs/`](specs/) and archived prompts in
+[`.agents/prompts/`](.agents/prompts/) are separately licensed under
+[Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE-CC-BY-4.0);
+see the `LICENSE` files in those directories for scope details.
+
+Project attribution is recorded in [`NOTICE`](NOTICE). If you use or cite this
+project, citation information is available in [`CITATION.cff`](CITATION.cff).
