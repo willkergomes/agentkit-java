@@ -7,8 +7,8 @@ Live wave status and quick-resume context for agents and contributors.
 - **Version:** `0.1.0-SNAPSHOT`
 - **Java / Maven:** Eclipse Temurin `21.0.13.1` LTS · Maven Wrapper `3.3.4` (`Apache Maven 3.9.16`)
 - **Remote:** `git@github.com:willkergomes/agentkit-java.git`
-- **Current Wave:** Wave 3 — `agentkit-core:structured` + `agentkit-json-jackson` (completed)
-- **Next Wave:** Wave 4 — `agentkit-langchain4j`, `agentkit-spring-ai`, `agentkit-quarkus`, `agentkit-examples` (`specs/004-adapters-spring-quarkus-spec.md`)
+- **Current Wave:** Wave 4A — `agentkit-langchain4j` + `agentkit-spring-ai` (completed)
+- **Next Wave:** Wave 4B — `agentkit-quarkus` + `agentkit-examples` (`specs/004-adapters-spring-quarkus-spec.md`)
 
 ## Locked Architectural Decisions
 - **1A (`JsonCodec`)**: Built-in zero-dep RFC 8259 `SimpleJsonCodec` fallback + `JsonCodec` SPI via `ServiceLoader`.
@@ -23,4 +23,5 @@ Live wave status and quick-resume context for agents and contributors.
 - [x] **Wave 2A — `agentkit-core:budget`** (`ErrorKind`, `TokenEstimator`, EWMA/p50/p90, `CircuitBreaker`, `QuotaPacer`, `BudgetRouter`, `ActorQuotaGuard`, `GuardedBudgetRouter`, `TimeoutExecutor`, `InMemoryQuotaLedger`, `InMemoryActorQuotaStore`)
 - [x] **Wave 2B — `agentkit-store-jdbc`** (`JdbcQuotaLedger`, `JdbcActorQuotaStore` with PostgreSQL, SQLite WAL, and H2 dialects, `>= 85%` JaCoCo)
 - [x] **Wave 3 — `agentkit-core:structured` + `agentkit-json-jackson`** (`JsonCodec`, `SimpleJsonCodec`, `JacksonJsonCodec`, `JsonExtractor`, `PipeTableSerializer`, immutable normalizers, `DefaultPayloadMerger`, `StructuredPipeline`, `ConversationalDraftEngine`, `>= 85%` JaCoCo)
-- [ ] **Wave 4 — Adapters & Examples** (`agentkit-langchain4j`, `agentkit-spring-ai`, `agentkit-quarkus`, `agentkit-examples`)
+- [x] **Wave 4A — `agentkit-langchain4j` + `agentkit-spring-ai`** (`AgentKitInputGuardrail`, `AgentKitBudgetChatModel`, `LangChain4jRepairClient`, `AgentKitProperties`, `Jackson3JsonCodec`, `AgentKitMetrics`, `AgentKitSafetyCallAdvisor`, `AgentKitBudgetCallAdvisor`, `AgentKitAutoConfiguration`, Spring Boot `AutoConfiguration.imports`)
+- [ ] **Wave 4B — `agentkit-quarkus` + `agentkit-examples`** (Quarkus `3.40.2.1` extension `runtime` + `deployment` and 3 offline zero-token example apps)
