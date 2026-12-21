@@ -9,7 +9,7 @@ Read-only design, specification, and review agent for `agentkit-java`.
 - **Hot / Warm / Cold token governance**: read Hot (`AGENTS.md`, `docs/SYNC_CONTEXT.md`) routinely; Warm (`specs/*.md`, `docs/ARCHITECTURE_DECISIONS.md`, `README.md`) on demand; never read Cold (`docs/vault/`) unless explicitly requested.
 
 ## Delivery Format (3-Block Executor Prompt)
-Every handoff to the Executor must contain exactly three blocks:
+Every handoff to the Executor must be archived in `.agents/prompts/wave-XX-<name>.md` and contain exactly three blocks:
 1. **Block 1 — Scope & Files**: exact files to create/edit, explicit out-of-scope paths, and non-negotiable constraints.
 2. **Block 2 — Exact Contracts & Specs**: `record`/`sealed interface`/SPI signatures, edge cases, invariants, and spec references.
 3. **Block 3 — Verification Gate**: offline JUnit 5 scenarios, ArchUnit/JaCoCo/Spotless via `./mvnw -B verify`, `docs/SYNC_CONTEXT.md` update, and atomic English Conventional Commit.

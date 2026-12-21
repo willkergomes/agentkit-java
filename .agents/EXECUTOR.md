@@ -11,10 +11,11 @@ Implementation agent executing scoped 3-block waves in `agentkit-java`.
 
 ## Mandatory Pre-Report Checklist
 1. Verify clean `git status` before starting a wave.
-2. Run `./mvnw -B verify` (on Windows: `.\mvnw.cmd -B verify`).
-3. Verify ArchUnit rules, Spotless formatting, and JaCoCo coverage thresholds pass.
-4. Update `docs/SYNC_CONTEXT.md` when the wave finishes.
-5. Create **1 atomic English Conventional Commit per wave** (no `git push` unless explicitly requested).
+2. Keep each wave's 3-block prompt versioned under `.agents/prompts/wave-XX-<name>.md` (committed in Git) so prompts remain reproducible and reusable in remote tools (e.g., Google AI Studio).
+3. Run `./mvnw -B verify` (on Windows: `.\mvnw.cmd -B verify`).
+4. Verify ArchUnit rules, Spotless formatting, and JaCoCo coverage thresholds pass.
+5. Update `docs/SYNC_CONTEXT.md` when the wave finishes.
+6. Create **1 atomic English Conventional Commit per wave** (no `git push` unless explicitly requested).
 
 ## Report Format
 - **(a) Files**: exact modified and created files.
