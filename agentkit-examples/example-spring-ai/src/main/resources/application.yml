@@ -1,0 +1,12 @@
+agentkit:
+  safety:
+    enabled: true
+    max-chars: 2000
+    envelope-tag: untrusted_input
+  budget:
+    enabled: true
+    header-mode: CONSERVATIVE
+    max-wait-seconds: 0
+  structured:
+    enabled: true
+    repair-max-attempts: 2

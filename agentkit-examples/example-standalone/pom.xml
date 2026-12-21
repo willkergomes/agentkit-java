@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>io.github.willkergomes.agentkit</groupId>
+    <artifactId>agentkit-examples</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>example-standalone</artifactId>
+  <name>example-standalone</name>
+  <description>Zero-framework Java 21 offline example using core, pure JDBC (H2/SQLite), and Jackson 2.</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.github.willkergomes.agentkit</groupId>
+      <artifactId>agentkit-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.github.willkergomes.agentkit</groupId>
+      <artifactId>agentkit-store-jdbc</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.github.willkergomes.agentkit</groupId>
+      <artifactId>agentkit-json-jackson</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <version>${h2.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.xerial</groupId>
+      <artifactId>sqlite-jdbc</artifactId>
+      <version>${sqlite-jdbc.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+</project>

@@ -11,18 +11,13 @@
   </parent>
 
   <artifactId>agentkit-examples</artifactId>
+  <packaging>pom</packaging>
   <name>agentkit-examples</name>
   <description>Offline zero-token examples for standalone, Spring Boot + Spring AI, and Quarkus + LangChain4j.</description>
 
-  <dependencies>
-    <dependency>
-      <groupId>io.github.willkergomes.agentkit</groupId>
-      <artifactId>agentkit-core</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.junit.jupiter</groupId>
-      <artifactId>junit-jupiter</artifactId>
-      <scope>test</scope>
-    </dependency>
-  </dependencies>
+  <modules>
+    <module>example-standalone</module>
+    <module>example-spring-ai</module>
+    <module>example-quarkus</module>
+  </modules>
 </project>

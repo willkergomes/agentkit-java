@@ -1,0 +1,15 @@
+name: AgentKit
+description: Surgical Java 21+ safety guardrails, FinOps budget routing, and structured output reliability.
+metadata:
+  keywords:
+    - ai
+    - llm
+    - safety
+    - guardrails
+    - finops
+    - budget
+    - structured-output
+    - langchain4j
+  categories:
+    - "miscellaneous"
+  status: "preview"

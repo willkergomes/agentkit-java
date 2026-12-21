@@ -7,8 +7,8 @@ Live wave status and quick-resume context for agents and contributors.
 - **Version:** `0.1.0-SNAPSHOT`
 - **Java / Maven:** Eclipse Temurin `21.0.13.1` LTS · Maven Wrapper `3.3.4` (`Apache Maven 3.9.16`)
 - **Remote:** `git@github.com:willkergomes/agentkit-java.git`
-- **Current Wave:** Wave 4A — `agentkit-langchain4j` + `agentkit-spring-ai` (completed)
-- **Next Wave:** Wave 4B — `agentkit-quarkus` + `agentkit-examples` (`specs/004-adapters-spring-quarkus-spec.md`)
+- **Current Wave:** Wave 4B — `agentkit-quarkus` + `agentkit-examples` (`v0.1.0` complete)
+- **Next Wave:** None (`v0.1.0` roadmap complete)
 
 ## Locked Architectural Decisions
 - **1A (`JsonCodec`)**: Built-in zero-dep RFC 8259 `SimpleJsonCodec` fallback + `JsonCodec` SPI via `ServiceLoader`.
@@ -24,4 +24,4 @@ Live wave status and quick-resume context for agents and contributors.
 - [x] **Wave 2B — `agentkit-store-jdbc`** (`JdbcQuotaLedger`, `JdbcActorQuotaStore` with PostgreSQL, SQLite WAL, and H2 dialects, `>= 85%` JaCoCo)
 - [x] **Wave 3 — `agentkit-core:structured` + `agentkit-json-jackson`** (`JsonCodec`, `SimpleJsonCodec`, `JacksonJsonCodec`, `JsonExtractor`, `PipeTableSerializer`, immutable normalizers, `DefaultPayloadMerger`, `StructuredPipeline`, `ConversationalDraftEngine`, `>= 85%` JaCoCo)
 - [x] **Wave 4A — `agentkit-langchain4j` + `agentkit-spring-ai`** (`AgentKitInputGuardrail`, `AgentKitBudgetChatModel`, `LangChain4jRepairClient`, `AgentKitProperties`, `Jackson3JsonCodec`, `AgentKitMetrics`, `AgentKitSafetyCallAdvisor`, `AgentKitBudgetCallAdvisor`, `AgentKitAutoConfiguration`, Spring Boot `AutoConfiguration.imports`)
-- [ ] **Wave 4B — `agentkit-quarkus` + `agentkit-examples`** (Quarkus `3.40.2.1` extension `runtime` + `deployment` and 3 offline zero-token example apps)
+- [x] **Wave 4B — `agentkit-quarkus` + `agentkit-examples`** (`AgentKitConfig`, `AgentKitProducer`, `AgentKitProcessor`, `quarkus-extension.yaml`, `AgentKitQuarkusExtensionTest`, and 3 isolated offline zero-token examples: `example-standalone`, `example-spring-ai`, `example-quarkus`)
