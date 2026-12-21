@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+message: "If you use agentkit-java in your work, please cite it as below."
+title: "agentkit-java"
+authors:
+  - family-names: Gomes
+    given-names: Willker
+repository-code: "https://github.com/willkergomes/agentkit-java"

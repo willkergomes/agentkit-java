@@ -1,0 +1,7 @@
+agentkit-java
+Copyright 2026 Willker Gomes
+
+This notice applies to the software in this repository licensed under Apache
+License 2.0. The specification documents in `specs/` and archived prompts in
+`.agents/prompts/` are separately licensed under CC BY 4.0; see the notices in
+those directories.
