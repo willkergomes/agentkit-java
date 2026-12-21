@@ -18,6 +18,20 @@ public final class DefaultPayloadMerger implements PayloadMerger {
         this.deep = deep;
     }
 
+    /**
+     * Returns a shallow {@link DefaultPayloadMerger}.
+     */
+    public static DefaultPayloadMerger ofShallow() {
+        return new DefaultPayloadMerger(false);
+    }
+
+    /**
+     * Returns a deep {@link DefaultPayloadMerger}.
+     */
+    public static DefaultPayloadMerger ofDeep() {
+        return new DefaultPayloadMerger(true);
+    }
+
     public boolean deep() {
         return deep;
     }
@@ -45,7 +59,6 @@ public final class DefaultPayloadMerger implements PayloadMerger {
         return merged;
     }
 
-    @SuppressWarnings("unchecked")
     private static void deepMergeInto(Map<String, Object> target, Map<?, ?> delta) {
         for (Map.Entry<?, ?> entry : delta.entrySet()) {
             String key = String.valueOf(entry.getKey());

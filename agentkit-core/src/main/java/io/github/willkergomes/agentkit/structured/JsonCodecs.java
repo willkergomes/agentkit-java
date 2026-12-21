@@ -8,15 +8,20 @@ import java.util.ServiceLoader;
  */
 public final class JsonCodecs {
 
+    private static final class DefaultHolder {
+        private static final JsonCodec INSTANCE =
+                ServiceLoader.load(JsonCodec.class)
+                        .findFirst()
+                        .orElse(SimpleJsonCodec.INSTANCE);
+    }
+
     private JsonCodecs() {}
 
     /**
-     * Returns the first {@link JsonCodec} discovered via {@link ServiceLoader}, or {@link SimpleJsonCodec#INSTANCE}.
+     * Returns the cached {@link JsonCodec} discovered via {@link ServiceLoader}, or {@link SimpleJsonCodec#INSTANCE}.
      */
     public static JsonCodec defaultCodec() {
-        return ServiceLoader.load(JsonCodec.class)
-                .findFirst()
-                .orElse(SimpleJsonCodec.INSTANCE);
+        return DefaultHolder.INSTANCE;
     }
 
     /**

@@ -29,9 +29,9 @@ import io.github.willkergomes.agentkit.budget.ErrorKind;
 import io.github.willkergomes.agentkit.budget.GuardedBudgetRouter;
 import io.github.willkergomes.agentkit.budget.GuardedRoutingDecision;
 import io.github.willkergomes.agentkit.budget.ProviderError;
+import io.github.willkergomes.agentkit.budget.ProviderErrorClassifier;
 import io.github.willkergomes.agentkit.budget.RoutingAction;
 import io.github.willkergomes.agentkit.budget.RoutingDecision;
-import java.io.IOException;
 import java.time.Clock;
 import java.util.List;
 import java.util.Objects;
@@ -226,9 +226,7 @@ public final class AgentKitBudgetChatModel implements ChatModel {
             return ProviderError.builder(ErrorKind.AUTH_ERROR, message).statusCode(401).build();
         }
         if (error instanceof RateLimitException) {
-            return ProviderError.builder(ErrorKind.TRANSIENT_RATE_LIMIT, message)
-                    .statusCode(429)
-                    .build();
+            return ProviderErrorClassifier.classify(429, message, error);
         }
         if (error instanceof InvalidRequestException) {
             return ProviderError.builder(ErrorKind.INVALID_REQUEST, message).statusCode(400).build();
@@ -240,35 +238,9 @@ public final class AgentKitBudgetChatModel implements ChatModel {
             return ProviderError.of(ErrorKind.NETWORK, message);
         }
         if (error instanceof HttpException http) {
-            int code = http.statusCode();
-            return ProviderError.builder(kindForStatusCode(code), message).statusCode(code).build();
+            return ProviderErrorClassifier.classify(http.statusCode(), message, http);
         }
-        if (error instanceof IOException || error.getCause() instanceof IOException) {
-            return ProviderError.of(ErrorKind.NETWORK, message);
-        }
-        return ProviderError.of(ErrorKind.PROVIDER_5XX, message);
-    }
-
-    private static ErrorKind kindForStatusCode(int statusCode) {
-        if (statusCode == 401 || statusCode == 403) {
-            return ErrorKind.AUTH_ERROR;
-        }
-        if (statusCode == 402) {
-            return ErrorKind.FATAL_SPEND_CAP;
-        }
-        if (statusCode == 404) {
-            return ErrorKind.MODEL_NOT_FOUND;
-        }
-        if (statusCode == 429) {
-            return ErrorKind.TRANSIENT_RATE_LIMIT;
-        }
-        if (statusCode >= 400 && statusCode < 500) {
-            return ErrorKind.INVALID_REQUEST;
-        }
-        if (statusCode >= 500) {
-            return ErrorKind.PROVIDER_5XX;
-        }
-        return ErrorKind.NETWORK;
+        return ProviderErrorClassifier.classify(null, message, error);
     }
 
     private static boolean isAdmitted(RoutingAction action) {

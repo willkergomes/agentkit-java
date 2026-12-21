@@ -6,7 +6,8 @@ Implementation agent executing scoped 3-block waves in `agentkit-java`.
 - **Stay inside Block 1 scope**: create/modify only listed files; stop and ask before changing public SPI signatures or out-of-scope modules.
 - **Zero-dependency core**: never add compile-scope dependencies to `agentkit-core` (`maven-enforcer-plugin` enforces this).
 - **Strict module isolation**: never import across `safety`, `budget`, and `structured` inside `agentkit-core`; never import Spring/Quarkus/LangChain4j/Jackson/`java.sql` in `agentkit-core`.
-- **Virtual-Thread safety**: prefer `ReentrantLock` over `synchronized` around I/O or waits; inject `java.time.Clock` everywhere time is used.
+- **Virtual-Thread safety**: prefer `ReentrantLock` over `synchronized` around I/O or waits; inject `java.time.Clock` everywhere time is used; never serialize concurrent SQL dialects (PostgreSQL/H2) on a JVM lock (scope JVM locking to SQLite only) and never run uncached `ServiceLoader.load()` in hot paths.
+- **Compiler & Error-Classification Hygiene**: keep builds at zero compiler warnings under `-Xlint:all,-processing,-serial` and ensure adapter error classifiers delegate to `ProviderErrorClassifier` with full `ErrorKind` enum coverage (including 429 disambiguation).
 - **Zero-failure commit rule**: never commit if `./mvnw -B verify` fails.
 
 ## Mandatory Pre-Report Checklist

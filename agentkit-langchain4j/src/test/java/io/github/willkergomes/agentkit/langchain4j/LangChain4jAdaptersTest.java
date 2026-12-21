@@ -248,6 +248,17 @@ class LangChain4jAdaptersTest {
                 AgentKitBudgetChatModel.classifyError(new AuthenticationException("401")).kind());
         assertEquals(ErrorKind.TRANSIENT_RATE_LIMIT,
                 AgentKitBudgetChatModel.classifyError(new RateLimitException("429")).kind());
+        ProviderError dailyRateLimit = AgentKitBudgetChatModel.classifyError(
+                new RateLimitException("Exceeded daily quota (RPD)"));
+        assertEquals(ErrorKind.FATAL_QUOTA_DAILY, dailyRateLimit.kind());
+        assertEquals(429, dailyRateLimit.statusCode());
+        ProviderError spendCapRateLimit = AgentKitBudgetChatModel.classifyError(
+                new RateLimitException("insufficient_quota: exceeded your current quota, check billing"));
+        assertEquals(ErrorKind.FATAL_SPEND_CAP, spendCapRateLimit.kind());
+        assertEquals(429, spendCapRateLimit.statusCode());
+        assertEquals(ErrorKind.FATAL_QUOTA_DAILY,
+                AgentKitBudgetChatModel.classifyError(
+                        new HttpException(429, "GenerateRequestsPerDayPerProjectPerModel")).kind());
         assertEquals(ErrorKind.INVALID_REQUEST,
                 AgentKitBudgetChatModel.classifyError(new InvalidRequestException("400")).kind());
         assertEquals(ErrorKind.PROVIDER_5XX,

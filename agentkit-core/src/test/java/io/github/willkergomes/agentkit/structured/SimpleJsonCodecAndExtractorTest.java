@@ -141,6 +141,7 @@ class SimpleJsonCodecAndExtractorTest {
         assertSame(SimpleJsonCodec.INSTANCE, JsonCodecs.defaultCodec(emptyLoader));
         assertSame(SimpleJsonCodec.INSTANCE, JsonCodecs.simple());
         assertInstanceOf(SimpleJsonCodec.class, JsonCodecs.defaultCodec());
+        assertSame(JsonCodecs.defaultCodec(), JsonCodecs.defaultCodec());
     }
 
     @Test

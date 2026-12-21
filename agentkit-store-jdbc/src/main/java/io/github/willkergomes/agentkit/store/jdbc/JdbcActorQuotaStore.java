@@ -13,14 +13,16 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Supplier;
 import javax.sql.DataSource;
 
 /**
  * Pure JDBC ACID {@link ActorQuotaStore} implementation supporting PostgreSQL, SQLite WAL, and H2.
+ * Serializes access via a JVM {@link ReentrantLock} only for {@link JdbcDialect#SQLITE}.
  */
 public final class JdbcActorQuotaStore implements ActorQuotaStore {
 
-    private final ReentrantLock lock = new ReentrantLock();
+    private final ReentrantLock sqliteLock;
     private final DataSource dataSource;
     private final JdbcDialect dialect;
     private final Clock clock;
@@ -45,6 +47,7 @@ public final class JdbcActorQuotaStore implements ActorQuotaStore {
         this.dataSource = Objects.requireNonNull(dataSource, "dataSource must not be null");
         this.dialect = Objects.requireNonNull(dialect, "dialect must not be null");
         this.clock = Objects.requireNonNull(clock, "clock must not be null");
+        this.sqliteLock = dialect == JdbcDialect.SQLITE ? new ReentrantLock() : null;
         if (autoInitializeSchema) {
             JdbcSchemaInitializer.initialize(this.dataSource, this.dialect);
         }
@@ -64,16 +67,11 @@ public final class JdbcActorQuotaStore implements ActorQuotaStore {
         long minuteStartMs = now.minusSeconds(60).toEpochMilli();
         long dayStartMs = dayStartUtc.toEpochMilli();
 
-        lock.lock();
-        try {
-            return JdbcSchemaInitializer.inTransaction(
-                    dataSource,
-                    dialect,
-                    "actor.getUsage",
-                    conn -> queryUsage(conn, actorId, scopeId, nowMs, minuteStartMs, dayStartMs));
-        } finally {
-            lock.unlock();
-        }
+        return withDialectLock(() -> JdbcSchemaInitializer.inTransaction(
+                dataSource,
+                dialect,
+                "actor.getUsage",
+                conn -> queryUsage(conn, actorId, scopeId, nowMs, minuteStartMs, dayStartMs)));
     }
 
     @Override
@@ -98,40 +96,35 @@ public final class JdbcActorQuotaStore implements ActorQuotaStore {
         int safeTokens = Math.max(0, estimatedTokens);
         double safeCost = Math.max(0.0, estimatedCostUsd);
 
-        lock.lock();
-        try {
-            return JdbcSchemaInitializer.inTransaction(
-                    dataSource,
-                    dialect,
-                    "actor.reserve",
-                    conn -> {
-                        try (PreparedStatement del =
-                                conn.prepareStatement(
-                                        "DELETE FROM actor_reservations WHERE expires_at_utc <= ?")) {
-                            del.setLong(1, nowMs);
-                            del.executeUpdate();
-                        }
-                        try (PreparedStatement ins =
-                                conn.prepareStatement(
-                                        """
-                                        INSERT INTO actor_reservations (
-                                            reservation_id, actor_id, scope_id, modality,
-                                            estimated_tokens, estimated_cost_usd, expires_at_utc
-                                        ) VALUES (?, ?, ?, ?, ?, ?, ?)""")) {
-                            ins.setString(1, reservationId);
-                            ins.setString(2, actorId);
-                            JdbcSchemaInitializer.setNullableString(ins, 3, scopeId);
-                            ins.setString(4, modality.name());
-                            ins.setInt(5, safeTokens);
-                            ins.setDouble(6, safeCost);
-                            ins.setLong(7, expiresAtMs);
-                            ins.executeUpdate();
-                        }
-                        return reservationId;
-                    });
-        } finally {
-            lock.unlock();
-        }
+        return withDialectLock(() -> JdbcSchemaInitializer.inTransaction(
+                dataSource,
+                dialect,
+                "actor.reserve",
+                conn -> {
+                    try (PreparedStatement del =
+                            conn.prepareStatement(
+                                    "DELETE FROM actor_reservations WHERE expires_at_utc <= ?")) {
+                        del.setLong(1, nowMs);
+                        del.executeUpdate();
+                    }
+                    try (PreparedStatement ins =
+                            conn.prepareStatement(
+                                    """
+                                    INSERT INTO actor_reservations (
+                                        reservation_id, actor_id, scope_id, modality,
+                                        estimated_tokens, estimated_cost_usd, expires_at_utc
+                                    ) VALUES (?, ?, ?, ?, ?, ?, ?)""")) {
+                        ins.setString(1, reservationId);
+                        ins.setString(2, actorId);
+                        JdbcSchemaInitializer.setNullableString(ins, 3, scopeId);
+                        ins.setString(4, modality.name());
+                        ins.setInt(5, safeTokens);
+                        ins.setDouble(6, safeCost);
+                        ins.setLong(7, expiresAtMs);
+                        ins.executeUpdate();
+                    }
+                    return reservationId;
+                }));
     }
 
     @Override
@@ -139,24 +132,19 @@ public final class JdbcActorQuotaStore implements ActorQuotaStore {
         if (reservationId == null || reservationId.isEmpty()) {
             return;
         }
-        lock.lock();
-        try {
-            JdbcSchemaInitializer.inTransaction(
-                    dataSource,
-                    dialect,
-                    "actor.releaseReservation",
-                    conn -> {
-                        try (PreparedStatement del =
-                                conn.prepareStatement(
-                                        "DELETE FROM actor_reservations WHERE reservation_id = ?")) {
-                            del.setString(1, reservationId);
-                            del.executeUpdate();
-                        }
-                        return null;
-                    });
-        } finally {
-            lock.unlock();
-        }
+        withDialectLock(() -> JdbcSchemaInitializer.inTransaction(
+                dataSource,
+                dialect,
+                "actor.releaseReservation",
+                conn -> {
+                    try (PreparedStatement del =
+                            conn.prepareStatement(
+                                    "DELETE FROM actor_reservations WHERE reservation_id = ?")) {
+                        del.setString(1, reservationId);
+                        del.executeUpdate();
+                    }
+                    return null;
+                }));
     }
 
     @Override
@@ -174,41 +162,36 @@ public final class JdbcActorQuotaStore implements ActorQuotaStore {
         int safeTokens = Math.max(0, actualTokens);
         double safeCost = Math.max(0.0, actualCostUsd);
 
-        lock.lock();
-        try {
-            JdbcSchemaInitializer.inTransaction(
-                    dataSource,
-                    dialect,
-                    "actor.recordUsage",
-                    conn -> {
-                        if (reservationId != null && !reservationId.isEmpty()) {
-                            try (PreparedStatement del =
-                                    conn.prepareStatement(
-                                            "DELETE FROM actor_reservations WHERE reservation_id = ?")) {
-                                del.setString(1, reservationId);
-                                del.executeUpdate();
-                            }
-                        }
-                        try (PreparedStatement ins =
+        withDialectLock(() -> JdbcSchemaInitializer.inTransaction(
+                dataSource,
+                dialect,
+                "actor.recordUsage",
+                conn -> {
+                    if (reservationId != null && !reservationId.isEmpty()) {
+                        try (PreparedStatement del =
                                 conn.prepareStatement(
-                                        """
-                                        INSERT INTO actor_usage_events (
-                                            actor_id, scope_id, modality,
-                                            actual_tokens, actual_cost_usd, timestamp_utc
-                                        ) VALUES (?, ?, ?, ?, ?, ?)""")) {
-                            ins.setString(1, actorId);
-                            JdbcSchemaInitializer.setNullableString(ins, 2, scopeId);
-                            ins.setString(3, modality.name());
-                            ins.setInt(4, safeTokens);
-                            ins.setDouble(5, safeCost);
-                            ins.setLong(6, ts.toEpochMilli());
-                            ins.executeUpdate();
+                                        "DELETE FROM actor_reservations WHERE reservation_id = ?")) {
+                            del.setString(1, reservationId);
+                            del.executeUpdate();
                         }
-                        return null;
-                    });
-        } finally {
-            lock.unlock();
-        }
+                    }
+                    try (PreparedStatement ins =
+                            conn.prepareStatement(
+                                    """
+                                    INSERT INTO actor_usage_events (
+                                        actor_id, scope_id, modality,
+                                        actual_tokens, actual_cost_usd, timestamp_utc
+                                    ) VALUES (?, ?, ?, ?, ?, ?)""")) {
+                        ins.setString(1, actorId);
+                        JdbcSchemaInitializer.setNullableString(ins, 2, scopeId);
+                        ins.setString(3, modality.name());
+                        ins.setInt(4, safeTokens);
+                        ins.setDouble(5, safeCost);
+                        ins.setLong(6, ts.toEpochMilli());
+                        ins.executeUpdate();
+                    }
+                    return null;
+                }));
     }
 
     @Override
@@ -218,30 +201,37 @@ public final class JdbcActorQuotaStore implements ActorQuotaStore {
         long cutoffMs = now.minus(retain).toEpochMilli();
         long nowMs = now.toEpochMilli();
 
-        lock.lock();
+        return withDialectLock(() -> JdbcSchemaInitializer.inTransaction(
+                dataSource,
+                dialect,
+                "actor.prune",
+                conn -> {
+                    int removed;
+                    try (PreparedStatement delEv =
+                            conn.prepareStatement(
+                                    "DELETE FROM actor_usage_events WHERE timestamp_utc < ?")) {
+                        delEv.setLong(1, cutoffMs);
+                        removed = delEv.executeUpdate();
+                    }
+                    try (PreparedStatement delRes =
+                            conn.prepareStatement(
+                                    "DELETE FROM actor_reservations WHERE expires_at_utc <= ?")) {
+                        delRes.setLong(1, nowMs);
+                        delRes.executeUpdate();
+                    }
+                    return removed;
+                }));
+    }
+
+    private <T> T withDialectLock(Supplier<T> action) {
+        if (sqliteLock == null) {
+            return action.get();
+        }
+        sqliteLock.lock();
         try {
-            return JdbcSchemaInitializer.inTransaction(
-                    dataSource,
-                    dialect,
-                    "actor.prune",
-                    conn -> {
-                        int removed;
-                        try (PreparedStatement delEv =
-                                conn.prepareStatement(
-                                        "DELETE FROM actor_usage_events WHERE timestamp_utc < ?")) {
-                            delEv.setLong(1, cutoffMs);
-                            removed = delEv.executeUpdate();
-                        }
-                        try (PreparedStatement delRes =
-                                conn.prepareStatement(
-                                        "DELETE FROM actor_reservations WHERE expires_at_utc <= ?")) {
-                            delRes.setLong(1, nowMs);
-                            delRes.executeUpdate();
-                        }
-                        return removed;
-                    });
+            return action.get();
         } finally {
-            lock.unlock();
+            sqliteLock.unlock();
         }
     }
 

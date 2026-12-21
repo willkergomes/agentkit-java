@@ -225,6 +225,8 @@ class BudgetRouterTest {
                         .allowBatchDefer(true)
                         .build();
         RoutingDecision batchDec = router.planCall(batchSpec);
+        assertEquals(RoutingAction.FALLBACK, batchDec.action());
+        assertNotNull(batchDec.reservationId());
         // freeAlt has 0 cost so it actually falls back to freeAlt unless freeAlt is disabled; test single-profile batch defer:
         BudgetRouter singleCostly =
                 new BudgetRouter(

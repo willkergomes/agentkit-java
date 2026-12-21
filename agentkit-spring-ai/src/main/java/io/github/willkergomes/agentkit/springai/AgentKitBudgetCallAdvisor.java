@@ -4,15 +4,13 @@ import io.github.willkergomes.agentkit.budget.ActualUsage;
 import io.github.willkergomes.agentkit.budget.BudgetRouter;
 import io.github.willkergomes.agentkit.budget.CallSpec;
 import io.github.willkergomes.agentkit.budget.CostCalculator;
-import io.github.willkergomes.agentkit.budget.ErrorKind;
 import io.github.willkergomes.agentkit.budget.GuardedBudgetRouter;
 import io.github.willkergomes.agentkit.budget.GuardedRoutingDecision;
 import io.github.willkergomes.agentkit.budget.ProviderError;
+import io.github.willkergomes.agentkit.budget.ProviderErrorClassifier;
 import io.github.willkergomes.agentkit.budget.RoutingAction;
 import io.github.willkergomes.agentkit.budget.RoutingDecision;
-import java.io.IOException;
 import java.time.Clock;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
@@ -192,37 +190,7 @@ public final class AgentKitBudgetCallAdvisor implements CallAdvisor {
      * Classifies a downstream Spring AI or transport exception into a canonical {@link ProviderError}.
      */
     public static ProviderError classifyError(Throwable error) {
-        Objects.requireNonNull(error, "error must not be null");
-        String message =
-                error.getMessage() != null && !error.getMessage().isBlank()
-                        ? error.getMessage()
-                        : error.getClass().getSimpleName();
-        String lower = (error.getClass().getSimpleName() + " " + message).toLowerCase(Locale.ROOT);
-
-        if (hasCause(error, IOException.class)) {
-            return ProviderError.of(ErrorKind.NETWORK, message);
-        }
-        if (lower.contains("402") || lower.contains("spend cap") || lower.contains("spend_cap")) {
-            return ProviderError.builder(ErrorKind.FATAL_SPEND_CAP, message).statusCode(402).build();
-        }
-        if (lower.contains("429") || lower.contains("ratelimit") || lower.contains("rate limit")) {
-            return ProviderError.builder(ErrorKind.TRANSIENT_RATE_LIMIT, message)
-                    .statusCode(429)
-                    .build();
-        }
-        if (lower.contains("401") || lower.contains("403") || lower.contains("auth")) {
-            return ProviderError.builder(ErrorKind.AUTH_ERROR, message).statusCode(401).build();
-        }
-        if (lower.contains("404") || lower.contains("modelnotfound") || lower.contains("model not found")) {
-            return ProviderError.builder(ErrorKind.MODEL_NOT_FOUND, message).statusCode(404).build();
-        }
-        if (lower.contains("400") || lower.contains("invalidrequest") || lower.contains("invalid request")) {
-            return ProviderError.builder(ErrorKind.INVALID_REQUEST, message).statusCode(400).build();
-        }
-        if (lower.contains("timeout") || lower.contains("timed out")) {
-            return ProviderError.of(ErrorKind.NETWORK, message);
-        }
-        return ProviderError.of(ErrorKind.PROVIDER_5XX, message);
+        return ProviderErrorClassifier.classify(error);
     }
 
     private ActualUsage buildActualUsage(
@@ -252,17 +220,6 @@ public final class AgentKitBudgetCallAdvisor implements CallAdvisor {
                 .costUsd(costUsd)
                 .latencyMs(latencyMs)
                 .build();
-    }
-
-    private static boolean hasCause(Throwable error, Class<? extends Throwable> type) {
-        Throwable cursor = error;
-        while (cursor != null) {
-            if (type.isInstance(cursor)) {
-                return true;
-            }
-            cursor = cursor.getCause();
-        }
-        return false;
     }
 
     private static int toIntClamped(long value) {

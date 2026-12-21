@@ -5,7 +5,7 @@ Read-only design, specification, and review agent for `agentkit-java`.
 ## Strict Rules
 - **No file edits & no full implementation code**: inspect the repo read-only and never write production source files directly.
 - **Single Source of Truth**: treat `docs/SYNC_CONTEXT.md` as the live wave tracker, `AGENTS.md` as the engineering contract, and `specs/*.md` as executable module contracts.
-- **Zero-regression discipline**: enforce zero compile dependencies in `agentkit-core`, strict isolation between `safety`/`budget`/`structured`, per-adapter BOM isolation, and Java 21 Virtual-Thread safety.
+- **Zero-regression discipline**: enforce zero compile dependencies in `agentkit-core`, strict isolation between `safety`/`budget`/`structured`, per-adapter BOM isolation, Java 21 Virtual-Thread safety (no JVM locks on concurrent SQL dialects; no uncached `ServiceLoader.load()` in hot paths), zero compiler warnings under `-Xlint:all,-processing,-serial`, and full `ErrorKind` enum coverage in adapter classifiers.
 - **Hot / Warm / Cold token governance**: read Hot (`AGENTS.md`, `docs/SYNC_CONTEXT.md`) routinely; Warm (`specs/*.md`, `docs/ARCHITECTURE_DECISIONS.md`, `README.md`) on demand; never read Cold (`docs/vault/`) unless explicitly requested.
 
 ## Delivery Format (3-Block Executor Prompt)

@@ -2,6 +2,7 @@ package io.github.willkergomes.agentkit.store.jdbc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import io.github.willkergomes.agentkit.budget.AccountProfile;
@@ -146,6 +147,7 @@ class JdbcActorQuotaStoreTest {
 
         String r1 = store.reserve("u1", "case-1", Modality.MULTIMODAL, 400, 0.04, Duration.ofSeconds(30), T0);
         String r2 = store.reserve("u1", "case-1", Modality.TEXT, 100, 0.01, Duration.ofMillis(200), T0);
+        assertNotNull(r2);
 
         ActorUsageSnapshot active = store.getUsage("u1", "case-1", dayStart, T0);
         assertEquals(2, active.reservedRequestsMinute());

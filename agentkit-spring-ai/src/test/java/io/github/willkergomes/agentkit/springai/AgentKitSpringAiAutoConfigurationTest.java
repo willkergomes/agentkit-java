@@ -345,8 +345,22 @@ class AgentKitSpringAiAutoConfigurationTest {
                 AgentKitBudgetCallAdvisor.classifyError(new RuntimeException("HTTP 429 rate limit"))
                         .kind());
         assertEquals(
+                ErrorKind.FATAL_QUOTA_DAILY,
+                AgentKitBudgetCallAdvisor.classifyError(
+                                new RuntimeException("HTTP 429 daily quota exceeded"))
+                        .kind());
+        assertEquals(
+                ErrorKind.FATAL_SPEND_CAP,
+                AgentKitBudgetCallAdvisor.classifyError(
+                                new RuntimeException("HTTP 429 billing hard limit reached"))
+                        .kind());
+        assertEquals(
                 ErrorKind.AUTH_ERROR,
                 AgentKitBudgetCallAdvisor.classifyError(new RuntimeException("401 unauthorized"))
+                        .kind());
+        assertEquals(
+                ErrorKind.PROVIDER_5XX,
+                AgentKitBudgetCallAdvisor.classifyError(new RuntimeException("invalid author name"))
                         .kind());
         assertEquals(
                 ErrorKind.MODEL_NOT_FOUND,
