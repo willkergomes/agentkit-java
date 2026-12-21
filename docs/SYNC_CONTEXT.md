@@ -7,8 +7,8 @@ Live wave status and quick-resume context for agents and contributors.
 - **Version:** `0.1.0-SNAPSHOT`
 - **Java / Maven:** Eclipse Temurin `21.0.13.1` LTS · Maven Wrapper `3.3.4` (`Apache Maven 3.9.16`)
 - **Remote:** `git@github.com:willkergomes/agentkit-java.git`
-- **Current Wave:** Wave 2A — `agentkit-core:budget` (completed)
-- **Next Wave:** Wave 2B — `agentkit-store-jdbc` (`specs/002-budget-spec.md`)
+- **Current Wave:** Wave 2B — `agentkit-store-jdbc` (completed)
+- **Next Wave:** Wave 3 — `agentkit-core:structured` + `agentkit-json-jackson` (`specs/003-structured-spec.md`)
 
 ## Locked Architectural Decisions
 - **1A (`JsonCodec`)**: Built-in zero-dep RFC 8259 `SimpleJsonCodec` fallback + `JsonCodec` SPI via `ServiceLoader`.
@@ -21,6 +21,6 @@ Live wave status and quick-resume context for agents and contributors.
 - [x] **Wave 0 — Bootstrap, Governance, Specs & Multi-Module Skeleton** (`pom.xml`, `agentkit-bom`, module skeletons, `AGENTS.md`, `.agents/`, `specs/000..004`, `docs/`, `ci.yml`, `ArchitectureHealthTest`)
 - [x] **Wave 1 — `agentkit-core:safety`** (`InputGuard`, `RegexInjectionDetector`, `wrapUntrustedText`, CPF/CNPJ/Luhn/email/phone/secret redactors, `>= 85%` JaCoCo)
 - [x] **Wave 2A — `agentkit-core:budget`** (`ErrorKind`, `TokenEstimator`, EWMA/p50/p90, `CircuitBreaker`, `QuotaPacer`, `BudgetRouter`, `ActorQuotaGuard`, `GuardedBudgetRouter`, `TimeoutExecutor`, `InMemoryQuotaLedger`, `InMemoryActorQuotaStore`)
-- [ ] **Wave 2B — `agentkit-store-jdbc`** (`JdbcQuotaLedger`, `JdbcActorQuotaStore` with PostgreSQL, SQLite WAL, and H2 dialects, `>= 85%` JaCoCo)
+- [x] **Wave 2B — `agentkit-store-jdbc`** (`JdbcQuotaLedger`, `JdbcActorQuotaStore` with PostgreSQL, SQLite WAL, and H2 dialects, `>= 85%` JaCoCo)
 - [ ] **Wave 3 — `agentkit-core:structured` + `agentkit-json-jackson`** (`JsonCodec`, `SimpleJsonCodec`, `JacksonJsonCodec`, `JsonExtractor`, `PipeTableSerializer`, immutable normalizers, `DefaultPayloadMerger`, `StructuredPipeline`, `ConversationalDraftEngine`)
 - [ ] **Wave 4 — Adapters & Examples** (`agentkit-langchain4j`, `agentkit-spring-ai`, `agentkit-quarkus`, `agentkit-examples`)
